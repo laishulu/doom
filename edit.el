@@ -85,6 +85,10 @@
   (dolist (mode '(python-mode python-ts-mode python-base-mode))
     (add-to-list 'apheleia-mode-alist (cons mode 'ruff))))
 
+;; ws-butler would eat markdown's trailing two-space hard line breaks
+(after! ws-butler
+  (add-hook! 'markdown-mode-hook (ws-butler-mode -1)))
+
 ;; disable META key sequence of interpreting ESC to META
 (global-set-key [escape] 'keyboard-escape-quit)
 

@@ -1,4 +1,4 @@
-;;; ui.el -*- lexical-binding: t; -*-
+;;; fonts.el -*- lexical-binding: t; -*-
 ;; 1. Set global font variables directly at top level (works for both direct startup and daemon)
 (let ((the-font-family "Sarasa Term SC Nerd"))
   (setq doom-font (font-spec :family the-font-family :size 16)
@@ -23,4 +23,4 @@
 (add-hook 'after-make-frame-functions #'my/apply-cjk-fonts)
 
 ;; Theme reload/switch
-(add-hook 'doom-after-load-theme-hook #'my/apply-cjk-fonts)
+(add-hook 'doom-load-theme-hook #'my/apply-cjk-fonts)

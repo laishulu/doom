@@ -7,26 +7,26 @@
               (assq-delete-all :eval org-babel-default-header-args)))
 
   (defun my/org-attach-clipboard ()
-  "Attach image, file path, or URL from clipboard in Org-mode."
-  (interactive)
-  (require 'org-download)
-  (require 'org-attach)
-  (let* ((clipboard-content (gui-selection-value))
-         (file-path (when (and clipboard-content (file-exists-p clipboard-content))
-                      clipboard-content)))
-    (cond
-     ;; Handle file attachment (like drag-and-drop)
-     (file-path
-      (let ((file-name (file-name-nondirectory file-path)))
-        (org-attach-attach file-path nil 'cp)
-        ;; Insert attachment link
-        (insert (format "[[attachment:%s]]" file-name))))
-     ;; Handle URL
-     ((and clipboard-content (string-match-p "^https?://" clipboard-content))
-      (+org/attach-file-and-insert-link clipboard-content))
-     ;; Default: handle clipboard image (e.g., screenshot)
-     (t
-      (org-download-clipboard)))))
+    "Attach image, file path, or URL from clipboard in Org-mode."
+    (interactive)
+    (require 'org-download)
+    (require 'org-attach)
+    (let* ((clipboard-content (gui-selection-value))
+           (file-path (when (and clipboard-content (file-exists-p clipboard-content))
+                        clipboard-content)))
+      (cond
+       ;; Handle file attachment (like drag-and-drop)
+       (file-path
+        (let ((file-name (file-name-nondirectory file-path)))
+          (org-attach-attach file-path nil 'cp)
+          ;; Insert attachment link
+          (insert (format "[[attachment:%s]]" file-name))))
+       ;; Handle URL
+       ((and clipboard-content (string-match-p "^https?://" clipboard-content))
+        (+org/attach-file-and-insert-link clipboard-content))
+       ;; Default: handle clipboard image (e.g., screenshot)
+       (t
+        (org-download-clipboard)))))
 
   ;; Keybindings
   (map! :map org-mode-map
@@ -108,32 +108,31 @@
   (add-hook 'org-noter--start-hook #'my/org-noter-setup))
 
 (after! pdf-tools
-  (add-hook 'pdf-view-mode-hook
-            (lambda ()
-              (map! :map pdf-view-mode-map
-                    :n "C-u" #'pdf-view-scroll-down-or-previous-page
-                    :n "C-d" #'pdf-view-scroll-up-or-next-page
-                    :n "C-f" #'pdf-view-next-page-command
-                    :n "C-b" #'pdf-view-previous-page-command
-                    :n "c" #'pdf-annot-add-highlight-markup-annotation))))
+  (map! :map pdf-view-mode-map
+        :n "C-u" #'pdf-view-scroll-down-or-previous-page
+        :n "C-d" #'pdf-view-scroll-up-or-next-page
+        :n "C-f" #'pdf-view-next-page-command
+        :n "C-b" #'pdf-view-previous-page-command
+        :n "c" #'pdf-annot-add-highlight-markup-annotation))
 
 (after! (pdf-tools org-noter)
   (setq org-noter-highlight-selected-text t)
 
   (defun my/org-noter-kill-session (&optional session)
+    "Save the session's document, then kill the org-noter session."
     (interactive)
     (if (and org-noter--session (not session))
         (setq session org-noter--session))
     (when session
-      (let* ((doc-buffer (org-noter--session-doc-buffer session)))
-        (save-buffer doc-buffer)))
+      (let ((doc-buffer (org-noter--session-doc-buffer session)))
+        (when (buffer-live-p doc-buffer)
+          (with-current-buffer doc-buffer
+            (save-buffer)))))
     (org-noter-kill-session session))
 
-  (add-hook 'pdf-view-mode-hook
-            (lambda ()
-              (map! :map pdf-view-mode-map
-                    :n "i" #'org-noter-insert-note
-                    :n "q" #'my/org-noter-kill-session))))
+  (map! :map pdf-view-mode-map
+        :n "i" #'org-noter-insert-note
+        :n "q" #'my/org-noter-kill-session))
 
 ;; lift frequent keymap for notes
 (map! :leader
@@ -175,5 +174,6 @@
           :desc "Capture today"             "T" #'org-roam-dailies-capture-today
           :desc "Goto yesterday"            "y" #'org-roam-dailies-goto-yesterday
           :desc "Capture yesterday"         "Y" #'org-roam-dailies-capture-yesterday
-          :desc "Find directory"            "-" #'org-roam-dailies-find-directory)))
-      :desc "List roam" "l" #'org-roam-node-find)
+          :desc "Find directory"            "-" #'org-roam-dailies-find-directory))
+      (:when (modulep! :lang org +roam2)
+        :desc "List roam" "l" #'org-roam-node-find)))

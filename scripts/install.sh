@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 if [[ $(uname) == 'Darwin' ]]; then
   brew tap d12frosted/emacs-plus
@@ -16,8 +17,16 @@ if [[ $(uname) == 'Darwin' ]]; then
   brew install editorconfig gnu-indent global
 fi
 
-rm -rf ~/.config/doom
-rm -rf ~/.config/emacs
+# Back up existing configs instead of deleting them, and don't prompt: this
+# script may be piped into bash, where stdin is the script itself.
+stamp=$(date +%Y%m%d%H%M%S)
+for dir in ~/.config/doom ~/.config/emacs; do
+  if [[ -e $dir ]]; then
+    echo "backing up $dir -> $dir.bak.$stamp"
+    mv "$dir" "$dir.bak.$stamp"
+  fi
+done
+
 mkdir -p ~/.config
 git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.config/emacs
 git clone https://github.com/laishulu/doom.git ~/.config/doom

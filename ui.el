@@ -8,12 +8,14 @@
               (let ((frame (selected-frame)))
                 (select-frame-set-input-focus frame)))))
 ;; soft wrap
-(global-visual-line-mode)
-(blink-cursor-mode)
-(global-term-cursor-mode)
+;; minor modes with no argument toggle; always pass 1/-1 explicitly
+(global-visual-line-mode 1)
+(blink-cursor-mode 1)
+(global-term-cursor-mode 1)
 (setq-default fill-column 80)
-(global-display-fill-column-indicator-mode t)
-(add-hook! 'text-mode-hook 'auto-fill-mode)
+(global-display-fill-column-indicator-mode 1)
+;; hard-wrap prose (yaml-mode opts out below)
+(add-hook! 'text-mode-hook (auto-fill-mode 1))
 (add-hook! 'yaml-mode-hook (auto-fill-mode -1))
 
 (setq doom-theme 'doom-one)

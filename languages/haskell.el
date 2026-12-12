@@ -1,2 +1,4 @@
+;;; haskell.el -*- lexical-binding: t; -*-
 (after! lsp-haskell
-  (setq lsp-haskell-formatting-provider "brittany"))
+  ;; ormolu, https://github.com/tweag/ormolu
+  (setq lsp-haskell-formatting-provider "ormolu"))

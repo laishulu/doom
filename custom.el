@@ -7,14 +7,9 @@
  '(package-selected-packages '(package-lint))
  '(warning-suppress-log-types
    '((org-element-cache)
-     (org-element-cache)
-     (org-element-cache)
-     (org-element-cache)
      (defvaralias)))
  '(warning-suppress-types
    '((org-element-cache)
-     (org-element-cache)
-     (org-element-cache)
      (defvaralias))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
