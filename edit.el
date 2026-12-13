@@ -102,3 +102,27 @@
   (sis-global-inline-mode t)
   (sis-global-context-mode t)
   (sis-global-cursor-color-mode t))
+
+;;
+;;; Super (Cmd) clipboard keys
+;;
+(defun +edit-clipboard-act (fn)
+  "Call FN on the region, or on the current line when there is no region."
+  (if (use-region-p)
+      (funcall fn (region-beginning) (region-end))
+    (funcall fn (line-beginning-position) (line-end-position))))
+
+(defun +edit-clipboard-copy ()
+  "Copy the region, or the current line, to the clipboard."
+  (interactive)
+  (+edit-clipboard-act #'clipboard-kill-ring-save))
+
+(defun +edit-clipboard-cut ()
+  "Cut the region, or the current line, to the clipboard."
+  (interactive)
+  (+edit-clipboard-act #'clipboard-kill-region))
+
+(map! :g "s-c" #'+edit-clipboard-copy
+      :g "s-v" #'clipboard-yank
+      :g "s-x" #'+edit-clipboard-cut
+      :g "s-a" #'mark-whole-buffer)
