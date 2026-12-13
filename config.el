@@ -17,11 +17,6 @@
            (file-exists-p custom-file))
   (load custom-file 'noerror))
 
-(defun ke ()
-  "kill-emacs"
-  (interactive)
-  (kill-emacs))
-
 ;; Host-specific overrides (not versioned).
 (when (file-exists-p "~/.site/init.el")
   (condition-case err
