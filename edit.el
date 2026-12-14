@@ -126,3 +126,12 @@
       :g "s-v" #'clipboard-yank
       :g "s-x" #'+edit-clipboard-cut
       :g "s-a" #'mark-whole-buffer)
+
+;;
+;;; Super (Cmd) undo/redo keys
+;;
+;; The desktop passes Super+Z / Super+Shift+Z through as real s-z / s-Z events
+;; (it does not inject Ctrl+Z here), so these bindings are what make the keys
+;; work; use the same undo-fu commands Doom's own undo/redo keys use.
+(map! :g "s-z" #'undo-fu-only-undo
+      :g "s-Z" #'undo-fu-only-redo)
